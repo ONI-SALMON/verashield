@@ -35,7 +35,9 @@ Fuentes leidas: Data, privacy, and security (actualizada el 2026-02-27) https://
 
 Cuando ocurre: solo si Sightengine responde 429 o error 5xx **y** las variables `AZURE_ENDPOINT` y `AZURE_KEY` estan puestas en Vercel. No se sabe si lo estan. Si lo estan, una persona podria recibir un "alto" falso justo cuando Sightengine falla.
 
-Se reporta y no se cambia (como se pidio, sin cambios de arquitectura sin avisar). Opciones: (a) quitar el respaldo de Azure y devolver el error "detection unavailable" cuando Sightengine falle; es lo mas simple y exige actualizar /privacy y quitar la mencion a Azure; (b) cambiar a otro proveedor de deteccion de IA con respaldo real; (c) dejarlo, solo si se confirma que `AZURE_ENDPOINT` y `AZURE_KEY` no estan configuradas (el codigo muerto seguiria ahi).
+**Resuelto el 2026-12-07 por decision de la persona responsable:** se quito el respaldo de Azure (opcion a). Si Sightengine falla, el servidor responde "no disponible" y no se envia la imagen a ningun otro servicio. /privacy y el panel de privacidad ya no nombran a Azure. Las variables `AZURE_ENDPOINT` y `AZURE_KEY` de Vercel ya no se usan y se pueden borrar.
+
+Opciones que se consideraron: (a) quitar el respaldo de Azure y devolver el error "detection unavailable" cuando Sightengine falle; es lo mas simple y exige actualizar /privacy y quitar la mencion a Azure; (b) cambiar a otro proveedor de deteccion de IA con respaldo real; (c) dejarlo, solo si se confirma que `AZURE_ENDPOINT` y `AZURE_KEY` no estan configuradas (el codigo muerto seguiria ahi).
 
 ## 4. Recomendaciones
 
@@ -46,3 +48,18 @@ Se reporta y no se cambia (como se pidio, sin cambios de arquitectura sin avisar
 5. **No usar la Feedback API** de Sightengine: es el unico camino por el que sus terminos permiten entrenar con las imagenes.
 6. **Archivar copias fechadas** de los terminos de ambos proveedores y volver a revisarlos si cambian.
 7. **/privacy** ya resume lo anterior con la frase "segun las politicas publicadas ... consultadas el 7 de diciembre de 2026". Si cambia el proveedor o su politica, actualizarla.
+
+## 5. Estado del analisis: en pausa (2026-12-07)
+
+Por decision de la persona responsable, el analisis con Sightengine esta **en pausa** hasta que Sightengine confirme por escrito que puede usarse con imagenes de adolescentes de 13 a 17 anos y una persona abogada resuelva el tema del consentimiento. Mientras esta en pausa:
+
+- El paso "Revisar la imagen" muestra que esta en pausa y sigue ofreciendo el glosario y el boton para continuar; no hay zona de subida ni pregunta de contenido.
+- `api/detect.js` y `api/detect-video.js` responden 503 `DETECTION_PAUSED` sin leer el archivo.
+- /privacy lo dice al principio de la seccion sobre subir una imagen.
+- Todo lo demas (pasos, cartas, PDF, recursos, lineas de ayuda) sigue completo.
+
+Para reactivarlo: poner `ANALYSIS_ENABLED = true` en `lib/siteConfig.js` y desplegar. Antes, actualizar /privacy (el aviso de pausa se oculta solo) y confirmar las claves `SIGHTENGINE_API_USER` y `SIGHTENGINE_API_SECRET` en Vercel.
+
+## 6. Otro hallazgo: dependencia sin uso
+
+`package.json` declara `googleapis`, que ningun archivo del repo importa (solo aparece en `docs/prd.md` y `docs/product-roadmap.md`, donde se planeaba un registro anonimo en Google Sheets que no se implemento). Es una dependencia pesada sin uso. Conviene quitarla (con su `package-lock.json`) para que el codigo coincida con la promesa de no guardar datos. No se cambio en esta entrega.

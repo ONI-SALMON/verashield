@@ -915,3 +915,7 @@ ol.plain-list { list-style: decimal; }
 .site-footer-links a { color: var(--color-accent); overflow-wrap: anywhere; }
 .site-footer-note { margin: 0; color: var(--color-muted); font-size: var(--text-sm); }
 .result-privacy a { color: var(--color-accent); }
+
+/* Analysis paused: the upload and result panels are not shown */
+#step-analisis[data-paused] #upload-screen,
+#step-analisis[data-paused] #result-screen { display: none !important; }

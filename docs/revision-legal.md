@@ -164,3 +164,11 @@ Cambios pedidos tras la sesion con ODI del 12 de noviembre:
 - **Fuentes de prensa:** la entrada del Ministerio Publico ahora cita el texto oficial de la LGAMVLV (Camara de Diputados). Quedan con fuente de prensa, marcadas como tales: la linea de Policia Cibernetica 088 (Excelsior) y la reforma de Oaxaca (El Imparcial). Para Oaxaca no se hallo el Periodico Oficial; para la Ley Olimpia no se pudo abrir el DOF desde la sesion, asi que se cita la Camara de Diputados, que publica el texto consolidado con la fecha del DOF (01/06/2021).
 - **Recursos nuevos (Mexico):** CEAV (verificada en https://www.gob.mx/ceav el 2026-12-07: sitio y correo contacto@ceav.gob.mx; no se publica telefono porque solo aparecia en un directorio secundario del IMSS), Policia Cibernetica de tu estado y Comision Estatal de Atencion a Victimas de tu estado (ambas "pendiente": sin enlace ni telefono hasta tener un directorio confirmado).
 - **Revision de terminos de servicio:** ver `docs/tos-review-sightengine-azure.md`. Hallazgo clave: el respaldo de Azure no detecta imagenes generadas por IA y, por como esta el codigo, devuelve siempre nivel "alto".
+
+## Actualizacion 12 (2026-12-07): se quita Azure y el analisis queda en pausa
+
+Tras la revision de terminos de servicio (ver `docs/tos-review-sightengine-azure.md`):
+
+- Se elimino el respaldo de Azure AI Content Safety: no detecta imagenes generadas por IA, no puede usarse con material de abuso sexual infantil y, por un error en el codigo, marcaba siempre nivel "alto". Si Sightengine falla, el servidor responde "no disponible".
+- El analisis esta en pausa (`ANALYSIS_ENABLED = false` en `lib/siteConfig.js`) hasta que Sightengine confirme por escrito si puede usarse con imagenes de adolescentes y una persona abogada resuelva el consentimiento de madres, padres o tutores. La pregunta previa de contenido sexual y la revision en el dispositivo siguen en el codigo, listas para cuando se reactive.
+- Pendiente: escribir a Sightengine, consulta legal por pais, confirmar el plan de Sightengine y borrar las variables de Azure de Vercel.

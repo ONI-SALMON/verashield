@@ -1,12 +1,11 @@
 import {
-  AZURE_PRIVACY_URL, NCMEC_CYBERTIPLINE_URL, SIGHTENGINE_URL, TE_PROTEJO_URL,
+  NCMEC_CYBERTIPLINE_URL, SIGHTENGINE_URL, TE_PROTEJO_URL,
 } from '/lib/privacyServices.js';
-import { CONTACT_EMAIL } from '/lib/siteConfig.js';
+import { CONTACT_EMAIL, ANALYSIS_ENABLED } from '/lib/siteConfig.js';
 import { renderFooter } from '/lib/flow/footer.js';
 
 const SERVICES = [
   { name: 'sightengine', url: SIGHTENGINE_URL },
-  { name: 'azure', url: AZURE_PRIVACY_URL },
 ];
 
 // VERIFICAR: the Hindi text is a draft and needs review by a speaker.
@@ -20,19 +19,19 @@ const STRINGS = {
       'Tú subes la imagen.',
       'VeraShield la recibe de forma temporal en su servidor, solo para enviarla al análisis.',
       'Antes de abrir el selector de archivos te preguntamos si la imagen o el video muestra a alguien menor de 18 años, o que podría serlo, sin ropa, con poca ropa o en una situación sexual o íntima (aunque sea falso o de otra persona). Si respondes que sí, o que no estás segura o seguro, el selector no se abre y no se analiza nada. Si respondes que no, al elegir una foto tu propio dispositivo la revisa por segunda vez para ver si parece mostrar desnudez o contenido íntimo o sexual. Esa revisión se hace en tu teléfono o computadora: la imagen no se muestra en pantalla ni se envía a ningún servidor para ello. Si la revisión lo detecta, o no se puede completar, el análisis se bloquea, la imagen se descarta de inmediato y no se envía a ningún servicio.',
-      'Si la revisión no encuentra nada, la imagen se envía a Sightengine para el análisis. Si Sightengine falla, puede usarse Azure AI Content Safety como respaldo.',
+      'Si la revisión no encuentra nada, la imagen se envía a Sightengine para el análisis.',
       'El resultado regresa a tu pantalla.',
       'Para evitar abusos, el servidor cuenta brevemente cuántos análisis se piden desde una misma conexión, con una huella que no permite recuperar la dirección, y lo olvida en pocos minutos.',
       'VeraShield no conserva tu imagen: no tiene ninguna base de datos de imágenes.',
     ],
     s1note: 'VeraShield no tiene base de datos de imágenes. No guardamos tus imágenes de forma permanente.',
+    paused: 'Por ahora el análisis con inteligencia artificial está en pausa: no se envía ninguna imagen ni video a ningún servicio. Lo que sigue explica cómo funciona cuando está activo.',
     s2: 'Servicios externos que usamos',
     th: ['Servicio', 'Para qué', 'Su política de privacidad'],
     services: {
       sightengine: ['Sightengine (Kozelo SAS, París, Francia)', 'Detectar si la imagen fue manipulada con IA'],
-      azure: ['Microsoft Azure AI Content Safety', 'Detección de respaldo, solo si Sightengine no responde'],
     },
-    s2note: 'Estos servicios reciben la imagen temporalmente para procesarla. Tienen sus propias políticas de datos, que puedes revisar en los links.',
+    s2note: 'Este servicio recibe la imagen temporalmente para procesarla. Tiene su propia política de datos, que puedes revisar en el link.',
     s3: 'Qué NO hacemos',
     nots: [
       'No guardamos tus imágenes de forma permanente.',
@@ -57,7 +56,7 @@ const STRINGS = {
         'Lo que escribes en la carta o en el reporte PDF se queda en tu navegador: no se envía a VeraShield.',
       ],
       transferH: 'A quién se envía la imagen',
-      transfer: 'Para analizarla, VeraShield envía la imagen a Sightengine (Kozelo SAS, Francia) y, solo si ese servicio falla, a Microsoft Azure AI Content Safety. Eso significa que la imagen sale de tu país y puede procesarse en otros países. Según las políticas publicadas por esos servicios (consultadas el 7 de diciembre de 2026): Sightengine usa lo que recibe solo para devolver el resultado, lo elimina después de procesarlo y no lo usa para entrenar sus modelos; Microsoft indica que no guarda las imágenes que analiza ni las usa para entrenar sus modelos. Son políticas de esos servicios y pueden cambiar: puedes leerlas en los enlaces de la tabla.',
+      transfer: 'Para analizarla, VeraShield envía la imagen a Sightengine (Kozelo SAS, Francia). Eso significa que la imagen sale de tu país y puede procesarse en otros países. Según la política publicada por ese servicio (consultada el 7 de diciembre de 2026), usa lo que recibe solo para devolver el resultado, lo elimina después de procesarlo y no lo usa para entrenar sus modelos. Es una política del servicio y puede cambiar: puedes leerla en el enlace de la tabla.',
       rightsH: 'Tus derechos: acceso, rectificación, cancelación y oposición',
       rights: [
         'Tienes derecho a acceder a tus datos, a corregirlos, a pedir que se borren y a oponerte a que se usen (derechos ARCO).',
@@ -81,19 +80,19 @@ const STRINGS = {
       'You upload the image.',
       'VeraShield receives it temporarily on its server, only to send it for analysis.',
       'Before the file picker opens we ask whether the image or video shows someone under 18, or who could be under 18, without clothes, with very little clothing or in a sexual or intimate situation (even if it is fake or belongs to someone else). If you answer yes, or that you are not sure, the picker does not open and nothing is analyzed. If you answer no, when you choose a photo your own device checks it a second time to see whether it seems to show nudity or intimate or sexual content. That check runs on your phone or computer: the image is not shown on screen or sent to any server for it. If the check detects it, or cannot be completed, the analysis is blocked, the image is discarded at once and is not sent to any service.',
-      'If the check finds nothing, the image is sent to Sightengine for analysis. If Sightengine fails, Azure AI Content Safety may be used as a backup.',
+      'If the check finds nothing, the image is sent to Sightengine for analysis.',
       'The result comes back to your screen.',
       'To prevent abuse, the server briefly counts how many analyses are requested from the same connection, using a fingerprint that cannot be turned back into the address, and forgets it within minutes.',
       'VeraShield does not keep your image: it has no image database.',
     ],
     s1note: 'VeraShield has no image database. We do not store your images permanently.',
+    paused: 'For now the artificial intelligence analysis is paused: no image or video is sent to any service. What follows explains how it works when it is active.',
     s2: 'External services we use',
     th: ['Service', 'What for', 'Their privacy policy'],
     services: {
       sightengine: ['Sightengine (Kozelo SAS, Paris, France)', 'Detect whether the image was manipulated with AI'],
-      azure: ['Microsoft Azure AI Content Safety', 'Backup detection, only if Sightengine does not respond'],
     },
-    s2note: 'These services receive the image temporarily to process it. They have their own data policies, which you can review at the links.',
+    s2note: 'This service receives the image temporarily to process it. It has its own data policy, which you can review at the link.',
     s3: 'What we do NOT do',
     nots: [
       'We do not store your images permanently.',
@@ -118,7 +117,7 @@ const STRINGS = {
         'What you type in the letter or the PDF report stays in your browser: it is not sent to VeraShield.',
       ],
       transferH: 'Who the image is sent to',
-      transfer: 'To analyze it, VeraShield sends the image to Sightengine (Kozelo SAS, France) and, only if that service fails, to Microsoft Azure AI Content Safety. This means the image leaves your country and may be processed in other countries. According to the policies those services publish (read on December 7, 2026): Sightengine uses what it receives only to return the result, deletes it after processing and does not use it to train its models; Microsoft states it does not store the images it analyzes or use them to train its models. These are the services\' own policies and they can change: you can read them at the links in the table.',
+      transfer: 'To analyze it, VeraShield sends the image to Sightengine (Kozelo SAS, France). This means the image leaves your country and may be processed in other countries. According to the policy that service publishes (read on December 7, 2026), it uses what it receives only to return the result, deletes it after processing and does not use it to train its models. It is the service\'s own policy and it can change: you can read it at the link in the table.',
       rightsH: 'Your rights: access, rectification, cancellation and objection',
       rights: [
         'You have the right to access your data, correct it, ask for it to be deleted and object to its use (ARCO rights).',
@@ -142,19 +141,19 @@ const STRINGS = {
       'आप इमेज अपलोड करते हैं।',
       'VeraShield इसे अस्थायी रूप से अपने सर्वर पर प्राप्त करता है, केवल विश्लेषण के लिए भेजने हेतु।',
       'फ़ाइल चुनने की विंडो खुलने से पहले हम पूछते हैं कि क्या तस्वीर या वीडियो में 18 वर्ष से कम उम्र का कोई व्यक्ति, या ऐसा व्यक्ति जो इससे कम उम्र का हो सकता है, बिना कपड़ों, बहुत कम कपड़ों में या किसी यौन या अंतरंग स्थिति में दिखता है (भले ही वह नकली हो या किसी और की हो)। अगर आप हाँ कहते हैं, या कहते हैं कि आपको पक्का नहीं पता, तो वह विंडो नहीं खुलती और कुछ भी विश्लेषित नहीं होता। अगर आप नहीं कहते हैं, तो फ़ोटो चुनते ही आपका अपना डिवाइस उसे दूसरी बार जाँचता है कि क्या उसमें नग्नता या अंतरंग या यौन सामग्री लगती है। यह जाँच आपके फ़ोन या कंप्यूटर पर होती है: इसके लिए तस्वीर स्क्रीन पर नहीं दिखाई जाती और किसी सर्वर को नहीं भेजी जाती। अगर जाँच में ऐसा पता चलता है, या जाँच पूरी नहीं हो पाती, तो विश्लेषण रोक दिया जाता है, तस्वीर तुरंत हटा दी जाती है और किसी सेवा को नहीं भेजी जाती।',
-      'अगर जाँच में कुछ नहीं मिलता, तो तस्वीर विश्लेषण के लिए Sightengine को भेजी जाती है। Sightengine विफल हो तो बैकअप के रूप में Azure AI Content Safety का उपयोग हो सकता है।',
+      'अगर जाँच में कुछ नहीं मिलता, तो तस्वीर विश्लेषण के लिए Sightengine को भेजी जाती है।',
       'नतीजा आपकी स्क्रीन पर लौट आता है।',
       'दुरुपयोग रोकने के लिए सर्वर एक ही कनेक्शन से माँगी गई जाँचों को थोड़ी देर गिनता है, ऐसे फ़िंगरप्रिंट से जिससे पता वापस नहीं निकाला जा सकता, और कुछ मिनट में भूल जाता है।',
       'VeraShield आपकी इमेज नहीं रखता: उसके पास इमेज का कोई डेटाबेस नहीं है।',
     ],
     s1note: 'VeraShield के पास इमेज का कोई डेटाबेस नहीं है। हम आपकी इमेज स्थायी रूप से सेव नहीं करते।',
+    paused: 'फ़िलहाल कृत्रिम बुद्धिमत्ता से जाँच रुकी हुई है: कोई तस्वीर या वीडियो किसी सेवा को नहीं भेजा जाता। नीचे बताया गया है कि वह चालू होने पर कैसे काम करती है।',
     s2: 'हम जो बाहरी सेवाएँ इस्तेमाल करते हैं',
     th: ['सेवा', 'किसलिए', 'उनकी गोपनीयता नीति'],
     services: {
       sightengine: ['Sightengine (Kozelo SAS, पेरिस, फ़्रांस)', 'यह पहचानना कि इमेज AI से बदली गई है या नहीं'],
-      azure: ['Microsoft Azure AI Content Safety', 'बैकअप पहचान, केवल तब जब Sightengine जवाब न दे'],
     },
-    s2note: 'ये सेवाएँ इमेज को प्रोसेस करने के लिए अस्थायी रूप से प्राप्त करती हैं। उनकी अपनी डेटा नीतियाँ हैं, जिन्हें आप लिंक पर देख सकते हैं।',
+    s2note: 'यह सेवा तस्वीर को प्रोसेस करने के लिए अस्थायी रूप से प्राप्त करती है। इसकी अपनी डेटा नीति है, जिसे आप लिंक पर देख सकते हैं।',
     s3: 'हम क्या नहीं करते',
     nots: [
       'हम आपकी इमेज स्थायी रूप से सेव नहीं करते।',
@@ -179,7 +178,7 @@ const STRINGS = {
         'आप पत्र या PDF रिपोर्ट में जो लिखते हैं वह आपके ब्राउज़र में रहता है: वह VeraShield को नहीं भेजा जाता।',
       ],
       transferH: 'तस्वीर किसे भेजी जाती है',
-      transfer: 'जाँच के लिए VeraShield तस्वीर को Sightengine (Kozelo SAS, फ़्रांस) को भेजता है और, केवल तब जब वह सेवा विफल हो, Microsoft Azure AI Content Safety को। इसका मतलब है कि तस्वीर आपके देश से बाहर जाती है और दूसरे देशों में प्रोसेस हो सकती है। इन सेवाओं की प्रकाशित नीतियों के अनुसार (7 दिसंबर 2026 को पढ़ी गईं): Sightengine जो पाता है उसका उपयोग केवल नतीजा लौटाने के लिए करता है, प्रोसेस के बाद उसे मिटा देता है और अपने मॉडल प्रशिक्षित करने में नहीं लगाता; Microsoft बताता है कि वह जाँची गई तस्वीरें सहेजता नहीं और अपने मॉडल प्रशिक्षित करने में नहीं लगाता। ये उन सेवाओं की अपनी नीतियाँ हैं और बदल सकती हैं: आप इन्हें तालिका के लिंक पर पढ़ सकते हैं।',
+      transfer: 'जाँच के लिए VeraShield तस्वीर को Sightengine (Kozelo SAS, फ़्रांस) को भेजता है। इसका मतलब है कि तस्वीर आपके देश से बाहर जाती है और दूसरे देशों में प्रोसेस हो सकती है। उस सेवा की प्रकाशित नीति के अनुसार (7 दिसंबर 2026 को पढ़ी गई), वह जो पाती है उसका उपयोग केवल नतीजा लौटाने के लिए करती है, प्रोसेस के बाद उसे मिटा देती है और अपने मॉडल प्रशिक्षित करने में नहीं लगाती। यह उस सेवा की अपनी नीति है और बदल सकती है: आप इसे तालिका के लिंक पर पढ़ सकते हैं।',
       rightsH: 'आपके अधिकार: पहुँच, सुधार, मिटाना और आपत्ति',
       rights: [
         'आपको अपने डेटा तक पहुँचने, उसे सुधारने, मिटवाने और उसके उपयोग पर आपत्ति करने का अधिकार है (ARCO अधिकार)।',
@@ -244,7 +243,7 @@ function render() {
   // 1. Flow diagram: numbered steps with arrows (plain DOM + CSS, no library)
   const flow = el('ol', '', 'flow-steps');
   t.flow.forEach((step) => flow.appendChild(el('li', step)));
-  const s1 = section(t.s1, flow, el('p', t.s1note, 'privacy-note-box'));
+  const s1 = section(t.s1, ...(ANALYSIS_ENABLED ? [] : [el('p', t.paused, 'privacy-note-box')]), flow, el('p', t.s1note, 'privacy-note-box'));
 
   // 2. External services table
   const table = el('table', '', 'privacy-table');

@@ -3,8 +3,8 @@ import { initFlow } from './lib/flow/index.js';
 import { flow } from './lib/flow/session.js';
 import { renderCurrent } from './lib/flow/router.js';
 import { getContent } from './lib/content/index.js';
-import { SITE_DOMAIN } from './lib/siteConfig.js';
-import { AZURE_PRIVACY_URL, SIGHTENGINE_URL } from './lib/privacyServices.js';
+import { SITE_DOMAIN, ANALYSIS_ENABLED } from './lib/siteConfig.js';
+import { SIGHTENGINE_URL } from './lib/privacyServices.js';
 import { checkImage as checkImageNsfw, warmUp as warmUpNsfw } from './lib/flow/nsfwGuard.js';
 
 const MAX_FILE_SIZE_BYTES       = 10 * 1024 * 1024; // final cap, matches api/detect.js
@@ -555,7 +555,6 @@ const PRIVACY_PANEL_STRINGS = {
     sent: 'Se envía temporalmente a servicios de IA para el análisis:',
     services: [
       { name: 'Sightengine (Kozelo SAS, París)', url: SIGHTENGINE_URL },
-      { name: 'Microsoft Azure AI Content Safety (solo si el servicio principal falla)', url: AZURE_PRIVACY_URL },
     ],
     after: 'Después del análisis, VeraShield no conserva ninguna copia.',
     noIntimate: 'No subas imágenes o videos íntimos o de contenido sexual, ni propios ni de alguien más: para esos casos no necesitas analizar nada para pedir ayuda.',
@@ -568,7 +567,6 @@ const PRIVACY_PANEL_STRINGS = {
     sent: 'Temporarily sent to AI services for analysis:',
     services: [
       { name: 'Sightengine (Kozelo SAS, Paris)', url: SIGHTENGINE_URL },
-      { name: 'Microsoft Azure AI Content Safety (only if the main service fails)', url: AZURE_PRIVACY_URL },
     ],
     after: 'After analysis, VeraShield keeps no copy.',
     noIntimate: "Don't upload intimate or sexual images or videos, whether yours or someone else's: for those cases you don't need to analyze anything to ask for help.",
@@ -581,7 +579,6 @@ const PRIVACY_PANEL_STRINGS = {
     sent: 'विश्लेषण के लिए इसे अस्थायी रूप से AI सेवाओं को भेजा जाता है:',
     services: [
       { name: 'Sightengine (Kozelo SAS, पेरिस)', url: SIGHTENGINE_URL },
-      { name: 'Microsoft Azure AI Content Safety (केवल तब जब मुख्य सेवा विफल हो)', url: AZURE_PRIVACY_URL },
     ],
     after: 'विश्लेषण के बाद VeraShield इसकी कोई प्रति नहीं रखता।',
     noIntimate: 'अंतरंग या यौन सामग्री वाली फ़ोटो या वीडियो न अपलोड करें, चाहे वह आपकी हो या किसी और की: ऐसे मामलों में मदद माँगने के लिए आपको कुछ भी विश्लेषण करने की ज़रूरत नहीं है।',
@@ -725,6 +722,7 @@ const pickAuthorized = { photo: false, video: false, url: false };
 
 async function askBeforePicking(kind) {
   pickAuthorized[kind] = false;
+  if (!ANALYSIS_ENABLED) return false; // paused: nothing can be chosen
   const answer = await askContentGuard();
   if (answer === 'no') { pickAuthorized[kind] = true; return true; }
   blockAnalysis(answer);
@@ -805,7 +803,7 @@ const TECH_STRINGS = {
     note: 'यह जानकारी सांकेतिक है। कानूनी उपयोग के लिए किसी विशेषज्ञ से परामर्श लें।',
   },
 };
-const DETECTION_API_NAMES = { sightengine: 'Sightengine', azure: 'Azure AI Content Safety', mock: 'Mock (simulated test, not a real analysis)' };
+const DETECTION_API_NAMES = { sightengine: 'Sightengine', mock: 'Mock (simulated test, not a real analysis)' };
 
 function writeTechnicalBlock(w, lang, locale) {
   if (caseData.nivel_analisis === null) return;
@@ -1922,6 +1920,7 @@ function showError(code) {
 
 // Analyze
 analyzeBtn.addEventListener('click', async () => {
+  if (!ANALYSIS_ENABLED) return;
   if (inputMode === 'video') { analyzeVideo(); return; }
   if (!selectedFile) return;
   clearFormError();
