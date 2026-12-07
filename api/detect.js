@@ -1,13 +1,13 @@
 import { IncomingForm } from 'formidable';
 import { readFile, unlink } from 'fs/promises';
 import { checkRateLimit, sendRateLimited } from '../lib/server/rateLimit.js';
+import { ANALYSIS_ENABLED } from '../lib/siteConfig.js';
 
 export const config = { api: { bodyParser: false } };
 
 const MAX_FILE_SIZE_BYTES = 10 * 1024 * 1024;
 const MOCK_SCORE = 0.82;
 const SIGHTENGINE_FETCH_TIMEOUT_MS = 12000;
-const AZURE_FETCH_TIMEOUT_MS = 12000;
 
 function scoreToBucket(scorePercent) {
   if (scorePercent < 30) return 'low';
@@ -88,40 +88,6 @@ async function callSightengine(file) {
   );
 }
 
-async function callAzure(file) {
-  const buffer = Buffer.from(await file.arrayBuffer());
-
-  const controller = new AbortController();
-  const timeoutId = setTimeout(() => controller.abort(), AZURE_FETCH_TIMEOUT_MS);
-
-  let response;
-  try {
-    response = await fetch(
-      `${process.env.AZURE_ENDPOINT}/contentsafety/image:analyze?api-version=2023-10-01`,
-      {
-        method: 'POST',
-        headers: {
-          'Ocp-Apim-Subscription-Key': process.env.AZURE_KEY,
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({ image: { content: buffer.toString('base64') } }),
-        signal: controller.signal,
-      }
-    );
-  } finally {
-    clearTimeout(timeoutId);
-  }
-
-  if (!response.ok) {
-    const error = new Error(`Azure API returned ${response.status}`);
-    error.status = response.status;
-    throw error;
-  }
-
-  const data = await response.json();
-  return buildResult({ aiGenerated: data.score }, 'azure');
-}
-
 function logDetection(result) {
   console.log('[detect]', { bucket: result.bucket, label: result.label, source: result.source });
 }
@@ -144,6 +110,7 @@ export default async function handler(req, res) {
       return res.status(405).json({ error: true, code: 'METHOD_NOT_ALLOWED', message: 'Only POST is supported.' });
     }
     res.setHeader('Cache-Control', 'no-store');
+    if (!ANALYSIS_ENABLED) return res.status(503).json({ error: true, code: 'DETECTION_PAUSED', message: 'Analysis is paused.' });
     const limit = checkRateLimit(req);
     if (limit.limited) return sendRateLimited(res, limit.retryAfterSeconds);
 
@@ -199,16 +166,7 @@ export default async function handler(req, res) {
       });
     }
 
-    let result;
-    try {
-      result = await callSightengine(file);
-    } catch (detectError) {
-      const shouldFallback = detectError.status === 429 || detectError.status >= 500;
-      if (!shouldFallback || !process.env.AZURE_ENDPOINT || !process.env.AZURE_KEY) {
-        throw detectError;
-      }
-      result = await callAzure(file);
-    }
+    const result = await callSightengine(file);
 
     logDetection(result);
     return res.status(200).json(result);
@@ -217,7 +175,6 @@ export default async function handler(req, res) {
     return res.status(502).json({
       error: true,
       code: 'DETECTION_FAILED',
-      fallback_attempted: true,
       message: 'Our detection service is temporarily unavailable. Try again in a few minutes.',
     });
   } finally {

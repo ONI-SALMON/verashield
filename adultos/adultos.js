@@ -5,6 +5,7 @@ import { h } from '/lib/flow/dom.js';
 import { countryBlock } from '/lib/flow/countryBlock.js';
 import { ADULTS, getContent } from '/lib/content/index.js';
 import { COUNTRY_IDS, defaultCountry, getCountry } from '/lib/countries/index.js';
+import { renderFooter } from '/lib/flow/footer.js';
 
 const LANGS = ['es', 'en', 'hi'];
 const params = new URLSearchParams(location.search);
@@ -52,6 +53,7 @@ function render() {
     h('p', { class: 'resource-status' }, a.note),
     h('p', {}, h('a', { class: 'secondary-btn', href: '/' }, a.back)),
   );
+  renderFooter(document.getElementById('site-footer'), { lang, current: 'adultos' });
 }
 
 langBtns.forEach((b) => b.addEventListener('click', () => {

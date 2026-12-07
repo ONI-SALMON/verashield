@@ -5,6 +5,7 @@ import https from 'https';
 import dns from 'dns';
 import net from 'net';
 import { checkRateLimit, sendRateLimited } from '../lib/server/rateLimit.js';
+import { ANALYSIS_ENABLED } from '../lib/siteConfig.js';
 
 // bodyParser is off on purpose: multipart is parsed by formidable and the small
 // JSON body (mode B) is read by hand. Vercel Functions also hard-cap any request
@@ -277,6 +278,7 @@ export default async function handler(req, res) {
   try {
     if (req.method !== 'POST') return sendError(res, 405, 'METHOD_NOT_ALLOWED', 'Only POST is supported.');
     res.setHeader('Cache-Control', 'no-store');
+    if (!ANALYSIS_ENABLED) return sendError(res, 503, 'DETECTION_PAUSED', 'Analysis is paused.');
     const limit = checkRateLimit(req);
     if (limit.limited) return sendRateLimited(res, limit.retryAfterSeconds);
 
