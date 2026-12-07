@@ -907,3 +907,11 @@ ol.plain-list { list-style: decimal; }
 .glossary-list dd { margin: 0; overflow-wrap: anywhere; }
 .accuracy-note { overflow-wrap: anywhere; }
 .upload-notice { border-left: 4px solid var(--color-accent); overflow-wrap: anywhere; }
+
+/* Site footer (app, /privacy and /adultos) */
+.site-footer { border-top: 1px solid var(--color-border); margin-top: var(--space-8, 48px); padding: var(--space-5, 24px) var(--space-4, 16px); }
+.site-footer-inner { max-width: 760px; margin: 0 auto; display: flex; flex-direction: column; gap: var(--space-2, 8px); }
+.site-footer-links { display: flex; flex-wrap: wrap; gap: var(--space-2, 8px) var(--space-4, 16px); }
+.site-footer-links a { color: var(--color-accent); overflow-wrap: anywhere; }
+.site-footer-note { margin: 0; color: var(--color-muted); font-size: var(--text-sm); }
+.result-privacy a { color: var(--color-accent); }

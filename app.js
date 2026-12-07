@@ -1088,6 +1088,9 @@ function renderLowNote() {
   lowNote.textContent = getContent(currentLang).analysis.lowNote;
   lowNote.hidden = currentResult.bucket !== 'low';
   document.getElementById('analysis-accuracy-note').textContent = getContent(currentLang).analysis.accuracyResultNote;
+  const privacyLink = document.getElementById('result-privacy-link');
+  privacyLink.textContent = getContent(currentLang).analysis.resultPrivacy;
+  privacyLink.href = '/privacy?lang=' + currentLang;
 }
 
 // Show result: inside the optional analysis step. It never replaces the flow: the step keeps its
